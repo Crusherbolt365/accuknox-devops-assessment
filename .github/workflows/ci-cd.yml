@@ -40,6 +40,7 @@ jobs:
           kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
           kubectl -n wisecow set image deployment/wisecow wisecow=wisecow-test:latest
+          kubectl -n wisecow patch deployment wisecow --type=json -p='[ {"op":"replace","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"} ]'
           kubectl -n wisecow rollout status deployment/wisecow --timeout=180s
           kubectl -n wisecow port-forward service/wisecow 18080:80 > /tmp/port-forward.log 2>&1 &
           forward=$!
