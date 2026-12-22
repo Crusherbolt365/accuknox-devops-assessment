@@ -37,7 +37,7 @@ jobs:
       - name: Verify Kubernetes deployment and service
         run: |
           set -euo pipefail
-          kind load docker-image wisecow-test:latest
+          kind load docker-image wisecow-test:latest --name chart-testing
           kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
           kubectl -n wisecow set image deployment/wisecow wisecow=wisecow-test:latest
