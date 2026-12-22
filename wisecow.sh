@@ -12,16 +12,11 @@ get_api() {
 }
 
 handleRequest() {
-    # 1) Process the request
-	get_api
-	mod=`fortune`
-
-cat <<EOF > $RSPFILE
-HTTP/1.1 200
-
-
-<pre>`cowsay $mod`</pre>
-EOF
+    get_api
+    local body length
+    body="<pre>$(fortune | cowsay)</pre>"
+    length=$(printf '%s' "$body" | wc -c)
+    printf 'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' "$length" "$body" > "$RSPFILE"
 }
 
 prerequisites() {

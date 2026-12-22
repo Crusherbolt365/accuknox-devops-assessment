@@ -1,5 +1,5 @@
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends bash cowsay fortune-mod netcat-openbsd ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends bash cowsay fortune-mod fortunes-min netcat-openbsd ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 app
 ENV PATH="/usr/games:${PATH}"
