@@ -25,7 +25,8 @@ jobs:
           for attempt in {1..15}; do
             if curl --fail --silent --max-time 3 http://localhost:4499/ > /tmp/wisecow-response; then
               grep -q '<pre>' /tmp/wisecow-response
-              curl --fail --silent --max-time 5 http://localhost:4499/ | grep -q '<pre>'
+              sleep 1
+              curl --fail --silent --show-error --retry 5 --retry-connrefused --max-time 5 http://localhost:4499/ | grep -q '<pre>'
               exit 0
             fi
             sleep 2
