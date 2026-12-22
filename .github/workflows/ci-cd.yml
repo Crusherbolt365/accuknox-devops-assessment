@@ -7,7 +7,31 @@ permissions:
   contents: read
   packages: write
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Python utilities
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/system_health.py --cpu 100 --memory 100 --disk 100 --processes 1000000
+          python3 scripts/system_health.py --cpu -1 --memory 100 --disk 100 --processes 1000000 && exit 1 || test "$?" -eq 1
+      - name: Build and smoke test container
+        run: |
+          set -euo pipefail
+          docker build -t wisecow-test .
+          docker run -d --name wisecow-test -p 4499:4499 wisecow-test
+          trap 'docker logs wisecow-test; docker rm -f wisecow-test' EXIT
+          for attempt in {1..15}; do
+            if curl --fail --silent --max-time 3 http://localhost:4499/ > /tmp/wisecow-response; then
+              grep -q '<pre>' /tmp/wisecow-response
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
   build:
+    needs: verify
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.image.outputs.name }}
